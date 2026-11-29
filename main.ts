@@ -1,12 +1,13 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// Ember Clash — a two-player fighting game (Node 22, standard library only).
+//
+// The game is this directory's game/ folder: plain static files a desktop browser loads
+// offline (game/index.html and its ES modules, plain Canvas 2D, no library and no network
+// request). Two original fighters, Ember and Tide, fight on a lantern-lit rooftop; best of
+// three rounds takes the match. This program hands the game in: it copies game/ and
+// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary
+// the judge reads, with the vendored make.fun library. Before it copies anything it checks
+// the entry is complete (game/index.html present, 1 to 4 screenshots, no links under game/),
+// and when it is done it prints a short summary of what it handed in.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
@@ -19,8 +20,40 @@ import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
 import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTES, INDEX_HTML_MAX_BYTES, type DossierCaps } from './vendor/makefun-game.ts';
 
+/**
+ * Ember Clash's own pre-flight: refuse to hand in an entry that is missing its page or its
+ * screenshots, or that smuggles a link under game/. The dossier would refuse it anyway, but
+ * this names the problem before anything is copied, so a local run tells you what is wrong.
+ */
+function validateEntry(root: string): void {
+  const problems: string[] = [];
+  if (!existsSync(join(root, 'game', 'index.html'))) problems.push('game/index.html is missing (the page a browser opens)');
+  const shots = join(root, 'screenshots');
+  if (!existsSync(shots)) problems.push('screenshots/ is missing (it holds 1 to 4 PNG or JPEG screenshots, the first by name the cover)');
+  else {
+    const names = readdirSync(shots).filter((n) => !n.startsWith('.')).sort();
+    if (names.length === 0) problems.push('screenshots/ holds no image');
+    if (names.length > 4) problems.push(`screenshots/ holds ${names.length} images (max 4)`);
+  }
+  // No links under game/: the grader only accepts plain files and directories.
+  const walk = (dir: string): void => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const p = join(dir, e.name);
+      if (e.isSymbolicLink()) problems.push(`${p} is a symbolic link (game/ holds plain files and directories only)`);
+      else if (e.isDirectory()) walk(p);
+    }
+  };
+  if (existsSync(join(root, 'game'))) walk(join(root, 'game'));
+  if (problems.length > 0) {
+    console.error(['main.ts: this entry is not ready to hand in:', ...problems.map((p) => `  ${p}`)].join('\n'));
+    process.exit(1);
+  }
+}
+
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+validateEntry(here);
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
@@ -49,6 +82,21 @@ try {
   // grader keeps a run's output from you, so a local run (above) is where you read this before you submit.
   console.error(refusalReport(out, 'game', caps, err));
   process.exitCode = 1;
+}
+
+// What this run handed in, so a local run shows it at a glance.
+if (process.exitCode !== 1) {
+  const countFiles = (dir: string): number => {
+    let n = 0;
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      n += e.isDirectory() ? countFiles(join(dir, e.name)) : 1;
+    }
+    return n;
+  };
+  const gameFiles = countFiles(join(out, 'game'));
+  const shotFiles = readdirSync(join(out, 'screenshots')).filter((n) => !n.startsWith('.')).length;
+  const dossierBytes = lstatSync(join(out, 'dossier.json')).size;
+  console.log(`main.ts: handed in Ember Clash: ${gameFiles} game files, ${shotFiles} screenshots, dossier.json ${dossierBytes} bytes -> ${out}`);
 }
 
 // ---- dossier refusals: this block is the same in every make.fun game and app kit's main.ts ----
