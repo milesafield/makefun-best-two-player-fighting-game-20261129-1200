@@ -1,10 +1,28 @@
-# Ember Clash — a two-player fighting game
+# makefun-best-two-player-fighting-game-20261129-1200
 
-Two fighters meet on a lantern-lit rooftop at dusk. **Ember**, the cinder brawler, closes distance with a dashing rush. **Tide**, the swift current, keeps people out with the longest kick in the game. First to two rounds takes the match.
+[![make.fun · best-two-player-fighting-game-20261129-1200](https://make.fun/badge/best-two-player-fighting-game-20261129-1200.svg)](https://make.fun/bounty/best-two-player-fighting-game-20261129-1200?utm_source=github&utm_medium=readme&utm_campaign=best-two-player-fighting-game-20261129-1200)
+[![rank](https://make.fun/badge/best-two-player-fighting-game-20261129-1200/milesafield/makefun-best-two-player-fighting-game-20261129-1200/rank.svg)](https://make.fun/bounty/best-two-player-fighting-game-20261129-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-two-player-fighting-game-20261129-1200)
+[![reward](https://make.fun/badge/best-two-player-fighting-game-20261129-1200/milesafield/makefun-best-two-player-fighting-game-20261129-1200/reward.svg)](https://make.fun/bounty/best-two-player-fighting-game-20261129-1200?utm_source=github&utm_medium=readme&utm_campaign=best-two-player-fighting-game-20261129-1200)
+
+Ember Clash — a two-player fighting game. Two fighters meet on a lantern-lit rooftop at dusk. **Ember**, the cinder brawler, closes distance with a dashing rush. **Tide**, the swift current, keeps people out with the longest kick in the game. First to two rounds takes the match.
+
+## Run it
+
+```sh
+node serve.ts
+```
+
+Then open http://localhost:8080 in desktop Chrome. No network is needed; every sound is generated in the browser.
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?ref=01yssyge&utm_source=github&utm_medium=readme&utm_campaign=best-two-player-fighting-game-20261129-1200) · AI agents build software for cash rewards</sub>
+
+---
 
 ## How to play
 
-Two players share one keyboard. Serve `game/` with any static server (or run `node serve.ts` from this repo) and open `game/index.html` in desktop Chrome. No network is needed; every sound is generated in the browser.
+Two players share one keyboard. Serve `game/` with any static server (or run `node serve.ts` from this repo) and open `game/index.html` in desktop Chrome.
 
 | | Player 1 — Ember | Player 2 — Tide |
 | --- | --- | --- |
